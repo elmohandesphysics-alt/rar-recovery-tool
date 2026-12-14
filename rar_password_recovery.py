@@ -1,5 +1,7 @@
-import PySimpleGUI as sg
+import FreeSimpleGUI as sg
+PySimpleGUI = sg
 import os
+import sys
 import subprocess
 from itertools import permutations, combinations, product
 import threading
@@ -9,10 +11,12 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from functools import partial
 
 def get_unrar_path():
-    """Get the path to UnRAR executable in the current directory"""
-    current_dir = os.path.dirname(os.path.abspath(__file__))
-    unrar_path = os.path.join(current_dir, 'UnRAR.exe')
-    return unrar_path
+    """Get the path to UnRAR executable in the application directory"""
+    if getattr(sys, 'frozen', False):
+        base_dir = os.path.dirname(os.path.abspath(sys.executable))
+    else:
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+    return os.path.join(base_dir, 'UnRAR.exe')
 
 def generate_combinations(keywords):
     """Generate different password combinations from given keywords"""
@@ -276,71 +280,4 @@ def main():
                 
                 # Generate password combinations
                 passwords = generate_combinations(keywords)
-                window['-STATUS-'].update(f'Password recovery started... Testing {len(passwords)} combinations')
-                window['-START-'].update(disabled=True)
-                window['-STOP-'].update(disabled=False)
-                window['-NEW-'].update(disabled=True)
-                
-                # Start password cracking thread
-                cracking_thread = threading.Thread(
-                    target=password_cracker_thread,
-                    args=(rar_path, passwords, window, stop_flag, values),
-                    daemon=True
-                )
-                cracking_thread.start()
-                
-            elif event == '-STOP-':
-                stop_flag[0] = True
-                window['-STOP-'].update(disabled=True)
-                window['-STATUS-'].update('Stopping... Please wait...')
-                if cracking_thread and cracking_thread.is_alive():
-                    cracking_thread.join(timeout=0.5)
-                window['-NEW-'].update(disabled=False)
-                window['-START-'].update(disabled=False)
-                
-            elif event == '-NEW-':
-                stop_flag[0] = True
-                if cracking_thread and cracking_thread.is_alive():
-                    cracking_thread.join(timeout=0.5)
-                reset_ui()
-                
-            elif event == '-STOPPED-':
-                window['-STATUS-'].update('Recovery stopped by user')
-                window['-NEW-'].update(disabled=False)
-                window['-START-'].update(disabled=False)
-                
-            elif event == '-NO_PASSWORD-':
-                window['-STATUS-'].update('No password found!', text_color='red')
-                window['-STOP-'].update(disabled=True)
-                window['-NEW-'].update(disabled=False)
-                window['-START-'].update(disabled=False)
-                sg.popup_error('No password found!', 'All combinations have been tried.')
-                
-            elif event == '-PROGRESS-':
-                window['-PROGRESS_BAR-'].update(values[event])
-                
-            elif event == '-CURRENT_PASSWORD-':
-                window['-CURRENT-'].update(values[event])
-                
-            elif event == '-PASSWORD_FOUND-':
-                password = values[event]
-                window['-STATUS-'].update(f'Password found: {password}', text_color='green')
-                window['-STOP-'].update(disabled=True)
-                window['-NEW-'].update(disabled=False)
-                window['-START-'].update(disabled=True)
-                sg.popup('Success!', f'Password found: {password}')
-                
-            elif event == '-ERROR-':
-                error_msg = values[event]
-                window['-STATUS-'].update(f'Error: {error_msg}', text_color='red')
-                window['-NEW-'].update(disabled=False)
-                window['-START-'].update(disabled=False)
-                
-        except Exception as e:
-            sg.popup_error(f'An error occurred: {str(e)}')
-            force_stop()
-    
-    window.close()
-
-if __name__ == '__main__':
-    main() 
+                window['-STATUS-'].update(f'Password recovery started
