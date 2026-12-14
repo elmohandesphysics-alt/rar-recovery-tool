@@ -17,12 +17,13 @@ jobs:
 
       - name: Install dependencies
         run: |
+          pip install --upgrade pip
           pip install -r requirements.txt
           pip install pyinstaller
 
       - name: Build EXE
         run: |
-          pyinstaller --onefile --windowed rar_password_recovery.py
+          pyinstaller --onefile --windowed --collect-all PySimpleGUI rar_password_recovery.py
 
       - name: Upload Portable EXE
         uses: actions/upload-artifact@v4
