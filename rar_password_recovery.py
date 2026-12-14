@@ -280,4 +280,4 @@ def main():
                 
                 # Generate password combinations
                 passwords = generate_combinations(keywords)
-                window['-STATUS-'].update(f'Password recovery started
+                window['-STATUS-'].update(f'Password recovery started... Testing {len(passwords)} combinations')
